@@ -1,101 +1,139 @@
-# Bully PC para Android (recompilação estática)
+# Bully: Scholarship Edition para Android (recompilação estática)
 
-Port do **Bully: Scholarship Edition** (versão de PC 1.200) para Android ARM64. O jogo não é emulado: o código x86 do
-`Bully.exe` é traduzido para C++ e compilado nativamente para ARM64. As partes do Windows que o jogo usa (Direct3D 9,
-XACT3, DirectInput/XInput, arquivos, threads, registro) foram reescritas sobre OpenGL ES 3.2, FAudio e SDL2.
+Port do **Bully: Scholarship Edition** de PC (versão 1.200) para Android ARM64. O jogo não é emulado: o código x86 do
+`Bully.exe` foi traduzido para C++ e compilado para ARM64. As partes do Windows que ele usa (Direct3D 9, XACT3,
+DirectInput/XInput, arquivos, threads e registro) foram reescritas sobre **Vulkan** (ou OpenGL ES 3.2), FAudio e SDL2.
 
-> **Este repositório não contém o jogo.** Para jogar é preciso ter uma cópia original do Bully: Scholarship Edition de
-> PC (exe 1.200) e copiar os arquivos do jogo para o aparelho.
+> **O jogo não vem junto.** Você precisa da sua própria cópia original do Bully: Scholarship Edition de PC
+> (`Bully.exe` 1.200) e copia os arquivos dela para o celular.
 
-## Download e instalação (para jogar)
+**[English below](#english)**
 
-1. Baixe o APK mais recente na página de
-   **[Releases](https://github.com/KMODs-dev/Bully-Scolarship-Edition-Recompiled-ARM64/releases)** e instale
-   (permita "instalar apps de fontes desconhecidas" se o Android pedir).
-2. Copie a pasta do Bully: Scholarship Edition **de PC, versão 1.200**, já instalado, para
-   `Android/data/com.bully.pc/files/Bully` no celular (ou escolha outra pasta no launcher).
-3. Abra o app. No launcher, escolha a resolução, as sombras, o limite de FPS e a tela cheia, e toque em **JOGAR**.
-4. Se algo der errado, o log fica em `Android/data/com.bully.pc/files/bully-log.txt`. Anexe esse arquivo ao abrir
-   uma issue.
+## O que tem
 
-Dicas para o Helio G85 / Mali-G52: sombras desligadas, limite de 30 FPS e uma resolução 16:9 (1066x600 ou
-1280x720) com a tela cheia ligada.
+- **Vulkan e OpenGL ES**, resolução interna, escala da cena, filtros de ampliação, FXAA e filtro anisotrópico
+- **Imagem a 60:** o jogo roda a 30 por trás e a tela mostra 60, mais leve para celular fraco
+- **Limite de FPS de 25 a 90**, com a física corrigida acima de 30
+- **Sombras em vários níveis**, de "Só o Jimmy" até "Tudo", com qualidade Baixa, Média e Alta
+- **Modos prontos:** Celular fraco e Frio (menos calor)
+- **Controles na tela** que você move, muda o tamanho e a transparência; controle físico; teclado e mouse
+- **Conquistas** do Xbox 360, **salvar sozinho** ao terminar missão e importação de save
+- **Trainer** no jogo, com itens, personagens, modo foto e atalhos
+- **Mods em Lua**, neblina do Wii, cores do Xbox 360 e outros ajustes visuais
+- Launcher em português, inglês e indonésio
+
+## Requisitos
+
+- **Android 10 ou mais novo**, celular de 64 bits (ARM64)
+- GPU com Vulkan ou OpenGL ES 3.2
+- 4 GB de RAM recomendados
+- Bully: Scholarship Edition de PC, **`Bully.exe` versão 1.200** original, com todos os arquivos do jogo
+
+## Como instalar
+
+1. Baixe o APK mais recente em
+   **[Releases](https://github.com/KMODs-dev/Bully-Scolarship-Edition-Recompiled-ARM64/releases)** e instale.
+2. Copie a pasta do Bully já instalado no PC para o celular, por exemplo `Download/Bully`.
+3. Abra o app, toque em **Permitir acesso aos arquivos** e depois em **Escolher pasta**.
+4. Escolha as opções e toque em **Jogar**.
+
+**A primeira abertura demora alguns minutos**, porque o app prepara os shaders para a GPU do seu celular. As próximas são
+bem mais rápidas.
+
+**Atualizando de uma versão antiga?** Instale por cima, **sem desinstalar**. Faça antes uma cópia dos saves, que ficam em
+`userdata/Bully Scholarship Edition`, dentro da pasta do jogo.
+
+## Dicas para celular fraco
+
+1. Comece em **Modos prontos > Celular fraco**.
+2. Ligue **Imagem a 60** e, com pouca RAM, **Economizar memória**.
+3. Em **Sombras**, use "Só o Jimmy". "Jimmy e cenário" pesa mais, e "Tudo" é a mais pesada.
+4. Se o celular esquentar, use o modo **Frio**.
+
+As opções da aba **Experimental** ainda estão em teste e quase todas vêm desligadas.
+
+## Desempenho medido
+
+Moto G24 (Helio G85, Mali-G52 MC2, 4 GB, Android 14), Vulkan, com "Imagem a 60" e sombras em "Jimmy e cenário":
+
+| Lugar | Imagens por segundo |
+|---|---|
+| Escola | 45 a 58 |
+| Bairro rico, trechos comuns | 50 a 59 |
+| Bairro rico, trechos pesados | 36 a 48 |
+
+O número muda com o calor do aparelho e com as opções. Este é um celular de entrada; os mais fortes devem ir melhor.
+
+## Deu problema?
+
+1. Ligue **Diagnóstico** no launcher e repita o que causou o problema.
+2. Pegue os arquivos da pasta `Documents/BullyPC`: `log.txt`, `log_anterior.txt` e `saidas.txt`.
+3. Abra uma [issue](https://github.com/KMODs-dev/Bully-Scolarship-Edition-Recompiled-ARM64/issues) com esses arquivos, o
+   modelo do celular e o que você estava fazendo.
+
+Se o jogo fecha ou fica estranho, tente **Modo compatível** ou troque o **Renderizador**.
 
 ## Como funciona
 
 | Parte | Onde | O que faz |
 |---|---|---|
-| Recompilador | `tools/x86rc.py` | Lê o `Bully.exe` (PE 32 bits) e a desmontagem do `objdump` e gera uma função C++ por função do jogo (`gen/bully_NNN.cpp`, `tables.cpp`). Cache do x87 em variáveis, registradores em locais, tabelas de salto, funções achadas por vtable. |
-| Correções do SilentPatch | `tools/sp_patch.py`, `rt/silentpatch.cpp` | Correções do SilentPatchBully (CookiePLMonster) refeitas para o port: colisão, Nutcrackin', pools de objetos, vazamento de memória dos bancos de som, limite de FPS configurável. |
-| Runtime Win32 | `rt/rt_win32.cpp`, `rt/rt_core.cpp`, `rt/rt_thread.cpp` | Kernel32/User32/etc.: arquivos, threads, eventos, heap, registro (gravado em `registro.txt`), despacho das chamadas. |
-| Gráficos | `rt/d3d9.cpp`, `rt/d3dx9_effect.cpp`, `rt/sm_translate.cpp`, `rt/gfx_gl.cpp`, `rt/gfx_mt.cpp` | Direct3D 9 + efeitos D3DX sobre OpenGL ES 3.2. Shaders SM2/SM3 traduzidos para GLSL ES, cache de programas em disco, render numa thread própria. |
-| Áudio | `rt/xact3.cpp` + `faudio/` | XACT3 sobre FACT/FAudio. |
-| Controles | `rt/input.cpp`, `rt/dinput8.cpp` | Controle físico (XInput) e controles na tela no estilo do Xbox 360. |
-| App Android | `app/src/main/java/com/bully/pc/` | Launcher (pasta do jogo, resolução, sombras, limite de FPS, opções de tela) e a activity do jogo (SDL2). |
+| Recompilador | `tools/x86rc.py` | Lê o `Bully.exe` e gera uma função C++ para cada função do jogo |
+| Runtime Win32 | `rt/rt_win32.cpp`, `rt/rt_core.cpp`, `rt/rt_thread.cpp` | Arquivos, threads, eventos, memória e registro |
+| Direct3D 9 | `rt/d3d9.cpp`, `rt/d3dx9_effect.cpp`, `rt/sm_translate.cpp` | Direct3D 9, efeitos D3DX e tradução dos shaders |
+| Vídeo | `rt/gfx_vk.cpp`, `rt/gfx_gl.cpp`, `rt/gfx_mt.cpp` | Vulkan e OpenGL ES, com o render em thread própria |
+| Partes nativas | `rt/render_nativo.cpp`, `rt/objeto_nativo.cpp`, `rt/anim_nativa.cpp` | Trechos pesados do jogo reescritos em C++ |
+| Sombras | `rt/wii_sombras.cpp`, `rt/sombra_guardada.cpp` | Níveis de sombra e mapas reaproveitados |
+| Áudio | `rt/xact3.cpp`, `faudio/` | XACT3 sobre FACT/FAudio |
+| Vídeos `.wmv` | `ffwmv/` | Leitor mínimo do FFmpeg |
+| App | `app/src/main/java/com/kmods/bullypc/` | Launcher e tela do jogo |
 
-## Desempenho (moto g24: Helio G85, Mali-G52 MC2, Android 14)
+Os caminhos `rt/`, `faudio/` e `ffwmv/` ficam em `app/src/main/cpp/`.
 
-Medido com o log do próprio port (`bully-log.txt`), na escola, a 1280x720:
+## Para desenvolvedores
 
-| Situação | Thread do jogo | FPS |
-|---|---|---|
-| Sombras desligadas | ~33–42 ms | **~25–30** |
-| Sombras médias | ~39–57 ms | ~18–25 |
+- O código traduzido do jogo (`app/src/main/cpp/gen/`) **não vai no repositório**, porque sai do `Bully.exe`.
+- `tools/x86rc.py` gera a base a partir do seu exe. O `gen/` usado nos APKs ainda tem ajustes manuais: funções trocadas por
+  versões nativas ganham o final `_x86`. Por isso, só rodar o recompilador **não** reproduz o APK publicado.
+- O SDL2 (2.32.x) é apontado por `bully.sdl2` no `gradle.properties`. O Vulkan precisa do shaderc em
+  `app/src/main/cpp/3rdparty/shaderc`.
+- Compila no Android Studio ou, no próprio celular, no
+  [AndroidIDE](https://github.com/AndroidIDEOfficial/AndroidIDE), com NDK e CMake.
 
-- **O limite é a CPU, não a GPU.** A Mali-G52 termina cada quadro em ~1 ms, por isso mudar a resolução quase não muda
-  o FPS. O tempo vai no código do jogo e nas chamadas gráficas (~600 desenhos por quadro, cada um com várias chamadas de
-  efeito D3DX).
-- Os 2 núcleos rápidos (Cortex-A75, 2,0 GHz) rodam a thread do jogo e a do render; os 6 núcleos A55 quase não ajudam.
-- Limite de 30 FPS recomendado. A opção de 60 FPS existe, mas este aparelho não chega lá.
-- Mali-G52: sem filtro linear em texturas float32 (`OES_texture_float_linear`) e sem DXT, que é decodificado na CPU
-  na primeira carga.
+## Créditos
 
-## Requisitos
+- **@Lawliet7**: port, recompilação e ajustes
+- **@morcegow**: testes e muitos dos bugs encontrados
+- **Claude**: assistente de IA que ajudou no código
 
-- Android 8+ ARM64, GPU com OpenGL ES 3.2 (testado na Mali-G52).
-- Bully: Scholarship Edition de PC, **exe versão 1.200**, com os arquivos do jogo instalados.
-- Para compilar no celular: [AndroidIDE](https://github.com/AndroidIDEOfficial/AndroidIDE) com NDK e CMake.
-  No PC, Android Studio com NDK também funciona.
-- Para regerar o código traduzido: Linux ou WSL com Python 3 e `objdump` (binutils).
+Projetos de outros autores que ajudaram este port: **JB** (correções do jogo, física a 60 FPS e sombras do Wii),
+**SilentPatchBully** (CookiePLMonster), **FAudio/FACT**, **SDL2**, **FFmpeg** (LGPL 2.1), **Dear ImGui**, **shaderc/glslang**,
+**libadrenotools**, **HWCPipe** (ARM), **Android Frame Pacing** (Google), **SGSR** (Qualcomm), **FSR** (AMD), **etcpak**, **LZ4**, **xxHash** e **Lua 5.0**. Cada um
+mantém a própria licença.
 
-## Como compilar (para desenvolvedores)
+**Bully: Scholarship Edition** © Rockstar Games / Take-Two. Projeto de fãs, sem ligação com a Rockstar Games.
 
-Só é preciso para quem quer modificar o port. Para jogar, use o APK dos Releases.
+---
 
-1. **Gerar o código traduzido a partir do seu exe** (o `gen/` não vai no repositório):
-   ```sh
-   python3 tools/sp_patch.py Bully.exe Bully_sp.exe dis_original.txt   # dis_original.txt = objdump do Bully.exe original
-   objdump -d --no-show-raw-insn -M intel Bully_sp.exe > dis_sp.txt
-   BULLY_CHUNK=1000000 python3 tools/x86rc.py Bully_sp.exe dis_sp.txt app/src/main/cpp/gen
-   ```
-   Copie também `x86rt.h` para `app/src/main/cpp/gen/`.
-2. **SDL2**: aponte `bully.sdl2` no `gradle.properties` para o código-fonte do SDL2 (2.32.x).
-3. **Compilar**: abra o projeto no AndroidIDE e gere o APK. A primeira compilação é longa (são ~114 arquivos grandes
-   do `gen/`). Se o AndroidIDE fechar por falta de memória, troque `BULLY_JOBS` para `"1"` no
-   `app/src/main/cpp/CMakeLists.txt`.
-4. **Arquivos do jogo**: copie a pasta do Bully instalado no PC para
-   `Android/data/com.bully.pc/files/Bully` (ou escolha outra pasta no launcher).
-5. Abra o app, escolha resolução, sombras e limite de FPS no launcher e toque em **JOGAR**.
-   O log fica em `Android/data/com.bully.pc/files/bully-log.txt`.
+## English
 
-## Problemas conhecidos
+Android ARM64 port of **Bully: Scholarship Edition** (PC, version 1.200) by static recompilation. It is not emulation: the
+x86 code was translated to C++ and compiled for ARM64, with Vulkan or OpenGL ES rendering.
 
-- **Sombras piscando** (o mapa de sombra parece falhar em alguns quadros). Causas já descartadas: filtro linear em
-  float32, erro de GL no mapa, conflito entre as threads. Por enquanto, desligue as sombras no launcher.
-- Com sombras o FPS cai para ~18–25 (custo de CPU: os personagens são desenhados duas vezes).
-- Primeiro carregamento lento (shaders e texturas são convertidos e guardados em cache).
+> **The game is not included.** You need your own original PC copy (`Bully.exe` 1.200).
 
-## Próximos passos
+**Requirements:** Android 10 or newer, 64-bit phone, Vulkan or OpenGL ES 3.2, 4 GB of RAM recommended.
 
-- Cheats no launcher (dinheiro, vida, munição infinita, armas), usando os códigos oficiais pelo controle virtual.
-- Corrigir o pisca-pisca das sombras.
-- Reduzir o custo das chamadas de efeito (BeginPass, SetVector) na thread do jogo.
-- Controles na tela personalizáveis (posição, tamanho, transparência).
+**Install**
 
-## Créditos e licenças
+1. Get the latest APK from
+   **[Releases](https://github.com/KMODs-dev/Bully-Scolarship-Edition-Recompiled-ARM64/releases)**.
+2. Copy your installed PC game folder to the phone, for example `Download/Bully`.
+3. Open the app, allow file access and choose that folder.
+4. Pick your options and press **Play**. The first launch takes a few minutes while shaders are prepared.
 
-- **Bully: Scholarship Edition** © Rockstar Games / Take-Two. Nenhum arquivo do jogo, nem código traduzido dele, é
-  distribuído aqui.
-- **SilentPatchBully** — CookiePLMonster (as correções foram reimplementadas a partir do código-fonte público; veja a
-  licença do projeto original).
-- **FAudio/FACT** — licença zlib (`faudio/LICENSE`). **SDL2** — licença zlib.
+**Updating:** install over the old version, do not uninstall. Back up `userdata/Bully Scholarship Edition` first.
+
+**Weak phone?** Use **Ready-made modes > Weak phone**, keep shadows on Jimmy only and turn on **60 FPS picture**.
+
+**Problems?** Turn on **Diagnostics**, repeat the problem, and open an issue with `log.txt`, `log_anterior.txt` and
+`saidas.txt` from `Documents/BullyPC`, plus your phone model.
