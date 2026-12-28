@@ -1,0 +1,11 @@
+{
+  "$schema": "https://recomp.fyi/schema/v1.json",
+  "game": "Bully: Scholarship Edition",
+  "wikidata": "Q822849",
+  "system": "PC (Windows)",
+  "type": "recomp",
+  "status": "released",
+  "targets": ["Android"],
+  "original": {"revision": "1.200"},
+  "notes": "Static recompilation of the PC version for Android ARM64 (Vulkan and OpenGL ES). Requires Android 10+ and your own copy of the game."
+}
