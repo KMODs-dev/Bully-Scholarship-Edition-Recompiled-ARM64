@@ -27,7 +27,7 @@ DirectInput/XInput, arquivos, threads e registro) foram reescritas sobre **Vulka
 - **Android 10 ou mais novo**, celular de 64 bits (ARM64)
 - GPU com Vulkan ou OpenGL ES 3.2
 - 4 GB de RAM recomendados
-- Bully: Scholarship Edition de PC, **`Bully.exe` versão 1.200** original, com todos os arquivos do jogo
+- Bully: Scholarship Edition de PC, **`Bully.exe` versão 1.200** , com todos os arquivos do jogo
 
 ## Como instalar
 
